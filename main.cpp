@@ -199,6 +199,6 @@ int main()
             cin.ignore(10000, '\n');
         }
     }
-    cout << "Bye" << endl;
+    cout << "Goodbye! Thank you for using the program." << endl;
     return 0;
 }
