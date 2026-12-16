@@ -1,15 +1,10 @@
-// Лабораторна робота №4, варіант 7 — наслідувана система
-// Основа: програма з ЛР3 (FunctionSolver.cpp).
-// Усі зміни відносно ЛР3 позначені коментарем  // [НОВЕ]
 #include <iostream>
 #include <fstream>
-#include <sstream>   // [НОВЕ] формування таблиці результатів у рядку
-#include <string>    // [НОВЕ] ім'я файлу
+#include <sstream>
+#include <string>
 #include <cmath>
-#include <ctime>     // [НОВЕ] дата і час розрахунку для запису у файл
+#include <ctime>
 using namespace std;
-
-// ---------- функції з ЛР3 (без змін) ----------
 
 void checkValidInput(istream& in = cin)
 {
@@ -56,24 +51,18 @@ int countSteps(double a, double b, double h)
     return (int)floor((b - a) / h + 1e-9);
 }
 
-// ---------- нові функції наслідуваної системи ----------
-
-// [НОВЕ] Вхідні дані зібрано в одну структуру
 struct Params
 {
     int n;
     double a, b, h;
 };
 
-// [НОВЕ] Статистика значень y: мінімум, максимум, середнє
 struct Stats
 {
     double minY, maxY, avgY;
     int count;
 };
 
-// [НОВЕ] Введення параметрів з будь-якого потоку: клавіатура (cin) або файл.
-// prompts = true — показувати підказки (для клавіатури)
 Params readParams(istream& in, bool prompts)
 {
     Params p;
@@ -89,7 +78,7 @@ Params readParams(istream& in, bool prompts)
     return p;
 }
 
-// [НОВЕ] Читання параметрів з файлу (формат: n a b h через пробіл або з нового рядка)
+// читаємо n a b h з файлу
 Params readParamsFromFile(const string& fileName)
 {
     ifstream fin(fileName);
@@ -98,7 +87,6 @@ Params readParamsFromFile(const string& fileName)
     return readParams(fin, false);
 }
 
-// [НОВЕ] Обчислення статистики по всіх точках проміжку
 Stats calcStats(const Params& p)
 {
     Stats s;
@@ -116,7 +104,6 @@ Stats calcStats(const Params& p)
     return s;
 }
 
-// [НОВЕ] Таблиця результатів одним рядком — однакова для екрана і для файлу
 string buildTable(const Params& p)
 {
     ostringstream out;
@@ -133,10 +120,10 @@ string buildTable(const Params& p)
     return out.str();
 }
 
-// [НОВЕ] Дописування результатів у файл з ім'ям від користувача, з датою і часом
+// дописуємо результат у кінець файлу з датою
 void appendToFile(const string& fileName, const Params& p, const string& table)
 {
-    ofstream fout(fileName, ios::app);          // ios::app — дописувати в кінець файлу
+    ofstream fout(fileName, ios::app);
     if (!fout.is_open())
         throw "Cannot open file for writing";
     time_t now = time(nullptr);
@@ -149,7 +136,7 @@ void appendToFile(const string& fileName, const Params& p, const string& table)
 
 int main()
 {
-    // [НОВЕ] Меню: розрахунок можна повторювати без перезапуску програми
+    // меню, щоб рахувати кілька разів
     while (true)
     {
         cout << "\n1 - input from keyboard\n2 - input from file\n0 - exit\nChoose: ";
@@ -185,7 +172,7 @@ int main()
             if (answer == 'y' || answer == 'Y')
             {
                 string outName;
-                cout << "Output file name: ";          // [НОВЕ] ім'я файлу задає користувач
+                cout << "Output file name: ";
                 cin >> outName;
                 appendToFile(outName, p, table);
                 cout << "Results appended to " << outName << endl;
@@ -194,7 +181,6 @@ int main()
         catch (const char* ex)
         {
             cout << ex << endl;
-            // [НОВЕ] після помилки програма не завершується, а повертається в меню
             cin.clear();
             cin.ignore(10000, '\n');
         }
